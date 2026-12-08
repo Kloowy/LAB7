@@ -7,7 +7,7 @@ int main(void) {
     while (!WindowShouldClose()) {
         BeginDrawing();
         ClearBackground(RAYWHITE);
-        DrawText("raylib works!", 300, 200, 24, DARKGRAY);
+        DrawText("raylib works", 300, 200, 24, DARKGRAY);
         EndDrawing();
     }
 

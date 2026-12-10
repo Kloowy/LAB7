@@ -1,5 +1,9 @@
 # PC - LAB7
 
+Илья 1
+ Вова 2
+ Леша 3
+
 Лабораторная работа #7 (Programarea Calculatoarelor, UTM).
 
 ## Сборка и запуск

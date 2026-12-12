@@ -4,7 +4,7 @@
 
 int main(void) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Breakout");
-    SetTargetFPS(60);
+    SetTargetFPS(TARGET_FPS);
 
     GameState *game = game_create();
     if (!game) {
@@ -14,7 +14,7 @@ int main(void) {
 
     while (!WindowShouldClose()) {
         float dt = GetFrameTime();
-        if (dt > 0.05f) dt = 0.05f;
+        if (dt > MAX_DT) dt = MAX_DT;
 
         game_handle_input(game);
         game_update(game, dt);

@@ -1,0 +1,15 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#define SCREEN_WIDTH 800
+#define SCREEN_HEIGHT 450
+#define PADDLE_WIDTH 100.0f
+#define PADDLE_HEIGHT 16.0f
+#define PADDLE_SPEED 500.0f
+#define PADDLE_Y (SCREEN_HEIGHT - 35.0f)
+
+
+#define BALL_RADIUS 10.0f
+#define BALL_SPEED 300.0f
+#define BALL_MAX_BOUNCE_ANGLE 60.0f
+#endif

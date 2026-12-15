@@ -4,67 +4,73 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-// 2D-вектор: используется для координат и скоростей
 typedef struct {
-    float x;            // координата / скорость по горизонтали (вправо +)
-    float y;            // координата / скорость по вертикали (вниз +)
+    float x;
+    float y;
 } Vec2;
 
-// [S1] Платформа игрока
+typedef enum {
+    STATE_START = 0,
+    STATE_PLAYING,
+    STATE_PAUSED,
+    STATE_GAME_OVER,
+    STATE_WIN
+} ScreenState;
+
 typedef struct {
-    Vec2 pos;           // левый верхний угол платформы
-    float width;        // текущая ширина (может меняться power-up'ом S3)
-    float basewidth;    // базовая ширина для сброса после power-up и рестарта
-    float height;       // высота платформы
-    float speed;        // скорость движения по горизонтали (px/sec)
+    Vec2 pos;
+    float width;
+    float base_width;
+    float height;
+    float speed;
 } Paddle;
 
-// [S1] Игровой мяч
 typedef struct {
-    Vec2 pos;           // координаты центра мяча
-    Vec2 vel;           // вектор скорости (px/sec)
-    float speed;        // постоянный модуль скорости мяча (px/sec)
-    float radius;       // радиус мяча
-    bool attached;      // true = мяч на платформе и ждёт запуска (Space)
+    Vec2 pos;
+    Vec2 vel;
+    float radius;
+    float speed;
+    bool attached; // true = сидит на платформе и ждёт Space
 } Ball;
 
-// Текущий экран / состояние игры
-typedef enum {
-    STATE_MENU,         // стартовый экран
-    STATE_PLAYING,      // активная игра
-    STATE_PAUSED,       // пауза (обновления остановлены)
-    STATE_GAME_OVER,    // проигрыш (жизни закончились)
-    STATE_VICTORY       // победа (пройдены все 3 уровня)
-} GamePhase;
-
-// [S3] Временное усиление (расширение платформы)
 typedef struct {
-    int dummy;          // заполнит Студент 3
-} Powerup;
-
-// [S2] Один кирпич
-typedef struct {
-    int dummy;          // заполнит Студент 2
+    Vec2 pos;
+    float width;
+    float height;
+    int hp;          // 0 = сломан, 1 = обычный, 2 = двойной
+    int max_hp;      // чтобы знать, как красить и сколько очков дать
+    bool has_powerup;
 } Brick;
 
-// [S2] Динамический массив кирпичей текущего уровня
 typedef struct {
-    int dummy;          // заполнит Студент 2
-} Brickgrid;
+    Brick *items;     // malloc/calloc на куче под каждый уровень
+    size_t count;     // сколько кирпичей всего в уровне
+    size_t capacity;  // выделенная вместимость
+    size_t active;    // сколько живых осталось (0 -> след. уровень)
+} BrickGrid;
 
-// Общее состояние всей игры (передаётся во все функции по указателю)
 typedef struct {
-    GamePhase phase;    // текущий экран: меню, игра, пауза, проигрыш, победа
-    int score;          // набранные очки
-    int lives;          // оставшиеся жизни (старт = 3)
-    int current_level;  // текущий уровень: 0, 1 или 2 (всего 3)
-    bool test_mode;     // флаг тест-режима для защиты
+    Vec2 pos;
+    float width;
+    float height;
+    float fall_speed;
+    bool active;      // летит ли сейчас пикап по экрану
+    bool effect_on;   // расширена ли сейчас платформа
+    float timer;      // оставшееся время эффекта в секундах
+} PowerUp;
 
-    // Указатели на все модули (выделяются через malloc/calloc на куче)
+typedef struct {
+    ScreenState screen;
+    int score;
+    int lives;
+    int current_level; // 0, 1, 2 (всего 3 уровня)
+    bool test_mode;    // флаг для демонстрации на защите
+
+    // Все модули живут на куче (создаются через *_create)
     Paddle *paddle;
     Ball *ball;
-    Brickgrid *bricks;
-    Powerup *powerup;
+    BrickGrid *bricks;
+    PowerUp *powerup;
 } GameState;
 
 #endif

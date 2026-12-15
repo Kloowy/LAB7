@@ -4,7 +4,7 @@
         {
             "type": "shell",
             "label": "Build LAB7 (raylib)",
-            "command": "New-Item -ItemType Directory -Force build | Out-Null; gcc -fdiagnostics-color=always -Wall -Wextra -g src/main.c -o build/app.exe -lraylib -lopengl32 -lgdi32 -lwinmm",
+            "command": "New-Item -ItemType Directory -Force build | Out-Null; gcc -fdiagnostics-color=always -Wall -Wextra -g -Iinclude src/*.c -o build/app.exe -lraylib -lopengl32 -lgdi32 -lwinmm",
             "options": {
                 "cwd": "${workspaceFolder}"
             },

@@ -6,8 +6,13 @@ set(RAYLIB_PATH "D:/raylib/w64devkit" CACHE PATH "Path to raylib")
 
 add_executable(LAB7
     src/main.c
+    src/game.c
     src/paddle.c
     src/ball.c
+    src/bricks.c
+    src/levels.c
+    src/powerup.c
+    src/ui.c
 )
 
 target_include_directories(LAB7 PRIVATE include "${RAYLIB_PATH}/include")

@@ -34,8 +34,8 @@ bool ball_update(Ball *ball, const Paddle *paddle, float dt) {
         ball->pos.x=SCREEN_WIDTH-ball->radius;
         ball->vel.x=-fabsf(ball->vel.x);
     }
-    if (ball->pos.y-ball->radius<0.0f) {
-        ball->pos.y=ball->radius;
+    if (ball->pos.y-ball->radius<PLAY_TOP) {
+        ball->pos.y=PLAY_TOP+ball->radius;
         ball->vel.y=fabsf(ball->vel.y);
     }
     Vector2 center = {ball->pos.x,ball->pos.y,};
@@ -70,5 +70,5 @@ void ball_launch(Ball *ball) {
 }
 void ball_draw( const Ball *ball) {
 Vector2 center = {ball->pos.x,ball->pos.y,};
-    DrawCircleV(center,ball->radius,BLACK);
+    DrawCircleV(center,ball->radius,WHITE);
 }

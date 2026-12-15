@@ -1,39 +1,31 @@
-#include <raylib.h>
+#include "raylib.h"
 #include "config.h"
-#include "paddle.h"
-#include "ball.h"
+#include "game.h"
+
 int main(void) {
-    InitWindow(800, 450, "Breakout");
-    SetTargetFPS(60);
-    Paddle *paddle=paddle_create();
-    if (paddle == NULL) {
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Breakout");
+    SetTargetFPS(TARGET_FPS);
+
+    GameState *game = game_create();
+    if (!game) {
         CloseWindow();
         return 1;
     }
-    Ball *ball=ball_create();
-    if (ball == NULL) {
-        CloseWindow();
-        return 1;
-    }
+
     while (!WindowShouldClose()) {
-        float dt=GetFrameTime();
-        paddle_update(paddle,dt);
-        if (ball->attached &&IsKeyPressed(KEY_SPACE)) {
-            ball_launch(ball);
-        }
-       if (ball_update(ball,paddle,dt)==true) {
-           ball_reset(ball,paddle);
-       }
-        else {
-            ball_update(ball,paddle,dt);
-        }
+        float dt = GetFrameTime();
+        if (dt > MAX_DT) dt = MAX_DT;
+
+        game_handle_input(game);
+        game_update(game, dt);
+
         BeginDrawing();
-        ClearBackground(RAYWHITE);
-        ball_draw(ball);
-        paddle_draw(paddle);
+        ClearBackground(BLACK);
+        game_draw(game);
         EndDrawing();
     }
-    paddle_destroy(paddle);
+
+    game_destroy(game);
     CloseWindow();
     return 0;
 }

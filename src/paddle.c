@@ -19,7 +19,7 @@ void paddle_reset(Paddle *paddle) {
     paddle->speed=PADDLE_SPEED;
     paddle->width=PADDLE_WIDTH;
     paddle->height=PADDLE_HEIGHT;
-    paddle->basewidth=PADDLE_WIDTH;
+    paddle->base_width=PADDLE_WIDTH;
     paddle->pos.x=(SCREEN_WIDTH-paddle->width)/2.0f;
     paddle->pos.y=PADDLE_Y;
 
@@ -32,5 +32,5 @@ void paddle_update(Paddle *paddle, float dt) {
 }
 void paddle_draw(const Paddle *paddle) {
     Rectangle rect= {paddle->pos.x,paddle->pos.y,paddle->width,paddle->height};
-    DrawRectangleRec(rect, BLACK);
+    DrawRectangleRec(rect, WHITE);
 }

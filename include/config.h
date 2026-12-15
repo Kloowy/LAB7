@@ -22,4 +22,14 @@
 #define POWERUP_DURATION 8.0f
 #define PADDLE_WIDEN_FACTOR 1.5f
 
+// Параметры платформы и мяча [S1]
+#define PADDLE_WIDTH 100.0f
+#define PADDLE_HEIGHT 16.0f
+#define PADDLE_SPEED 500.0f
+#define PADDLE_Y (SCREEN_HEIGHT - 35.0f)
+
+#define BALL_RADIUS 8.0f
+#define BALL_SPEED 380.0f
+#define BALL_MAX_BOUNCE_ANGLE 60.0f
+
 #endif // CONFIG_H

@@ -22,4 +22,14 @@
 #define POWERUP_DURATION 8.0f
 #define PADDLE_WIDEN_FACTOR 1.5f
 
+// Параметры сетки кирпичей и уровней
+#define LEVEL_ROWS 6
+#define LEVEL_COLS 10
+#define BRICK_WIDTH 68.0f
+#define BRICK_HEIGHT 24.0f
+#define BRICK_GAP_X 6.0f
+#define BRICK_GAP_Y 6.0f
+#define BRICK_OFFSET_X 33.0f
+#define BRICK_OFFSET_Y (PLAY_TOP + 45.0f)
+
 #endif // CONFIG_H

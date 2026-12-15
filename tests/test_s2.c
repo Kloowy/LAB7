@@ -1,3 +1,4 @@
+#include "ball.h"
 #include "bricks.h"
 #include "config.h"
 #include "game.h"
@@ -341,17 +342,17 @@ static void test_three_levels_and_progression(void) {
 static void test_game_integration_and_reload_stress(void) {
     GameState *game = game_create();
     assert(game != NULL);
+    assert(game->paddle != NULL);
+    assert(game->ball != NULL);
     assert(game->bricks != NULL);
+    assert(game->powerup != NULL);
     assert(game->current_level == 0);
     assert(game->bricks->active == game->bricks->count);
 
     game_reset(game);
     assert(game->screen == STATE_PLAYING);
 
-    // Attach a temporary ball and strike a designated power-up brick in level 0
-    Ball test_ball = {.radius = 8.0f, .speed = 400.0f, .attached = false};
-    game->ball = &test_ball;
-
+    // Use the real heap-allocated game->ball to strike the designated power-up brick in level 0
     size_t pu_idx = 0;
     bool found_pu = false;
     for (size_t i = 0; i < game->bricks->count; i++) {
@@ -363,19 +364,29 @@ static void test_game_integration_and_reload_stress(void) {
     }
     assert(found_pu);
 
+    const float dt = 1.0f / 60.0f;
     Brick *pu_brick = &game->bricks->items[pu_idx];
-    test_ball.pos = (Vec2){
+    game->ball->attached = false;
+    game->ball->vel = (Vec2){0.0f, -380.0f};
+    game->ball->pos = (Vec2){
         pu_brick->pos.x + pu_brick->width * 0.5f,
-        pu_brick->pos.y + pu_brick->height + 4.0f
+        pu_brick->pos.y + pu_brick->height + game->ball->radius + 2.0f
     };
-    test_ball.vel = (Vec2){0.0f, -400.0f};
-    game_update(game, 1.0f / 60.0f);
+    game_update(game, dt);
 
     assert(game->score == SCORE_NORMAL_BRICK);
     assert(game->powerup->active);
+    assert(game->ball->vel.y > 0.0f);
 
-    // Detach stack ball before level progression tests
-    game->ball = NULL;
+    // Verify losing a life keeps remaining bricks intact and re-attaches ball
+    size_t bricks_before_life_loss = game->bricks->active;
+    int lives_before = game->lives;
+    game->ball->pos = (Vec2){SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT + game->ball->radius + 5.0f};
+    game->ball->vel = (Vec2){0.0f, 380.0f};
+    game_update(game, dt);
+    assert(game->lives == lives_before - 1);
+    assert(game->ball->attached);
+    assert(game->bricks->active == bricks_before_life_loss);
 
     // Clear all bricks in level 0, 1, 2 -> verify automatic progression and STATE_WIN
     for (int expected_level = 0; expected_level < TOTAL_LEVELS; expected_level++) {
@@ -386,7 +397,10 @@ static void test_game_integration_and_reload_stress(void) {
             }
         }
         assert(level_is_cleared(game->bricks));
-        game_update(game, 1.0f / 60.0f);
+        game_update(game, dt);
+        if (expected_level < TOTAL_LEVELS - 1) {
+            assert(game->ball->attached);
+        }
     }
 
     assert(game->screen == STATE_WIN);
@@ -400,13 +414,16 @@ static void test_game_integration_and_reload_stress(void) {
         game_reset(game);
         assert(game->current_level == 0);
         assert(game->bricks != NULL);
+        assert(game->ball->attached);
     }
 
     game_destroy(game);
 }
 
-static void test_draw_and_high_speed_bounce_simulation(void) {
-    // Exercise bricks_draw across all visual states (intact 2-hit, damaged 2-hit, normal, power-up, broken)
+static void test_high_speed_bounce_simulation(void) {
+    // NULL guard on bricks_draw is safe even without an active raylib window
+    bricks_draw(NULL);
+
     BrickGrid *grid = level_create(2);
     assert(grid != NULL);
     for (size_t i = 0; i < grid->count; i++) {
@@ -415,8 +432,6 @@ static void test_draw_and_high_speed_bounce_simulation(void) {
             break;
         }
     }
-    bricks_draw(grid);
-    bricks_draw(NULL);
 
     // Run a 600-frame high-speed ball simulation bouncing inside the play area against level 2
     Ball ball = {
@@ -470,7 +485,7 @@ int main(void) {
     test_adjacent_brick_seam_at_max_speed();
     test_three_levels_and_progression();
     test_game_integration_and_reload_stress();
-    test_draw_and_high_speed_bounce_simulation();
+    test_high_speed_bounce_simulation();
     printf("All S2 tests passed!\n");
     return 0;
 }

@@ -33,10 +33,13 @@ make
 make run
 ```
 
-Запуск автотестов модуля S3:
+Запуск автотестов модулей S2 и S3:
 
 ```powershell
-gcc -Wall -Wextra -g -Iinclude tests/test_s3.c src/game.c src/powerup.c src/ui.c -o build/test_s3.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+gcc -Wall -Wextra -g -Iinclude tests/test_s2.c src/game.c src/paddle.c src/ball.c src/bricks.c src/levels.c src/powerup.c src/ui.c -o build/test_s2.exe -lraylib -lopengl32 -lgdi32 -lwinmm -lm
+.\build\test_s2.exe
+
+gcc -Wall -Wextra -g -Iinclude tests/test_s3.c src/game.c src/paddle.c src/ball.c src/bricks.c src/levels.c src/powerup.c src/ui.c -o build/test_s3.exe -lraylib -lopengl32 -lgdi32 -lwinmm -lm
 .\build\test_s3.exe
 ```
 

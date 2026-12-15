@@ -1,6 +1,6 @@
 CC := gcc
 CFLAGS := -Wall -Wextra -g -Iinclude
-LDFLAGS := -lraylib -lopengl32 -lgdi32 -lwinmm
+LDFLAGS := -lraylib -lopengl32 -lgdi32 -lwinmm -lm
 
 SRCS := $(wildcard src/*.c)
 TARGET := build/app.exe

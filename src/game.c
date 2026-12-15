@@ -1,5 +1,7 @@
 #include "game.h"
+#include "bricks.h"
 #include "config.h"
+#include "levels.h"
 #include "powerup.h"
 #include "ui.h"
 #include <raylib.h>
@@ -19,15 +21,16 @@ static void game_lose_life(GameState *game) {
 
 // Общая логика перехода на следующий уровень / победы
 static void game_advance_level(GameState *game) {
-    game->current_level++;
-    if (game->current_level >= TOTAL_LEVELS) {
-        game->current_level = TOTAL_LEVELS - 1;
+    LevelAdvanceStatus status = level_advance(&game->current_level, &game->bricks);
+    if (status == LEVEL_ADVANCE_WIN) {
         game->screen = STATE_WIN;
+        return;
+    }
+    if (status != LEVEL_ADVANCE_NEXT) {
         return;
     }
 
     powerup_reset(game->powerup, game->paddle);
-    // TODO [S2]: освободить старую сетку кирпичей и загрузить game->current_level
     // TODO [S1]: вернуть мяч на платформу
 }
 
@@ -42,8 +45,11 @@ GameState *game_create(void) {
     }
 
     // TODO [S1]: game->paddle = paddle_create(); game->ball = ball_create();
-    // TODO [S2]: game->bricks = ... (загрузить уровень 0)
-    // Не забудь проверить на NULL и вызвать game_destroy(game) при ошибке.
+    game->bricks = level_create(0);
+    if (!game->bricks) {
+        game_destroy(game);
+        return NULL;
+    }
 
     game->screen = STATE_START;
     game->lives = STARTING_LIVES;
@@ -58,7 +64,8 @@ void game_destroy(GameState *game) {
 
     powerup_destroy(game->powerup);
     // TODO [S1]: paddle_destroy(game->paddle); ball_destroy(game->ball);
-    // TODO [S2]: bricks_destroy(game->bricks);
+    bricks_destroy(game->bricks);
+    game->bricks = NULL;
     free(game);
 }
 
@@ -72,7 +79,7 @@ void game_reset(GameState *game) {
 
     powerup_reset(game->powerup, game->paddle);
     // TODO [S1]: сбросить позицию платформы и прилепить мяч к платформе
-    // TODO [S2]: пересоздать кирпичи для уровня 0 (free + malloc)
+    level_load(&game->bricks, 0);
 }
 
 void game_handle_input(GameState *game) {
@@ -118,9 +125,10 @@ void game_handle_input(GameState *game) {
                 }
                 if (IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_TWO) || IsKeyPressed(KEY_THREE)) {
                     int lvl = IsKeyPressed(KEY_ONE) ? 0 : (IsKeyPressed(KEY_TWO) ? 1 : 2);
-                    game->current_level = lvl;
-                    powerup_reset(game->powerup, game->paddle);
-                    // TODO [S2]: загрузить кирпичи уровня lvl
+                    if (level_load(&game->bricks, lvl)) {
+                        game->current_level = lvl;
+                        powerup_reset(game->powerup, game->paddle);
+                    }
                 }
             }
             break;
@@ -148,21 +156,27 @@ void game_update(GameState *game, float dt) {
 
     // TODO [S1]: paddle_update(game->paddle, dt);
     // TODO [S1]: ball_update(game->ball, game->paddle, dt);
-    // TODO [S2]: проверка столкновений мяча с кирпичами:
-    //            - очки начислять ТОЛЬКО когда brick->hp стал 0
-    //            - если у сломанного кирпича has_powerup == true -> powerup_spawn(game->powerup, ...)
+    BrickHitResult hit = bricks_resolve_ball_collision(game->bricks, game->ball);
+    if (hit.destroyed) {
+        game->score += hit.points;
+        if (hit.spawn_powerup) {
+            powerup_spawn(game->powerup, hit.powerup_origin);
+        }
+    }
 
     powerup_update(game->powerup, game->paddle, dt);
 
     // TODO [S1]: если мяч упал ниже SCREEN_HEIGHT -> game_lose_life(game);
-    // TODO [S2]: если game->bricks && game->bricks->active == 0 -> game_advance_level(game);
+    if (level_is_cleared(game->bricks)) {
+        game_advance_level(game);
+    }
 }
 
 void game_draw(const GameState *game) {
     if (!game) return;
 
     if (game->screen != STATE_START) {
-        // TODO [S2]: bricks_draw(game->bricks);
+        bricks_draw(game->bricks);
         // TODO [S1]: paddle_draw(game->paddle); ball_draw(game->ball);
         powerup_draw(game->powerup);
     }

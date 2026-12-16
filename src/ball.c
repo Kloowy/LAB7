@@ -47,18 +47,30 @@ bool ball_update(Ball *ball, const Paddle *paddle, float dt) {
     Vector2 center = {ball->pos.x, ball->pos.y};
     Rectangle rect = {paddle->pos.x, paddle->pos.y, paddle->width, paddle->height};
     if (ball->vel.y > 0.0f &&
-        ball->pos.y <= paddle->pos.y + paddle->height &&
         paddle->width > 0.0f &&
         CheckCollisionCircleRec(center, ball->radius, rect)) {
         float paddleCenter = paddle->pos.x + paddle->width / 2.0f;
-        float hitoffset = (ball->pos.x - paddleCenter) / (paddle->width / 2.0f);
-        if (hitoffset > 1.0f) hitoffset = 1.0f;
-        if (hitoffset < -1.0f) hitoffset = -1.0f;
 
-        float new_angle = hitoffset * BALL_MAX_BOUNCE_ANGLE * DEG2RAD;
-        ball->vel.x = ball->speed * sinf(new_angle);
-        ball->vel.y = -ball->speed * cosf(new_angle);
-        ball->pos.y = paddle->pos.y - ball->radius - 1.0f;
+        if (ball->pos.y <= paddle->pos.y) {
+            // Удар сверху: переменный угол отскока вверх
+            float hitoffset = (ball->pos.x - paddleCenter) / (paddle->width / 2.0f);
+            if (hitoffset > 1.0f) hitoffset = 1.0f;
+            if (hitoffset < -1.0f) hitoffset = -1.0f;
+
+            float new_angle = hitoffset * BALL_MAX_BOUNCE_ANGLE * DEG2RAD;
+            ball->vel.x = ball->speed * sinf(new_angle);
+            ball->vel.y = -ball->speed * cosf(new_angle);
+            ball->pos.y = paddle->pos.y - ball->radius - 1.0f;
+        } else {
+            // Удар сбоку: отталкиваем только по горизонтали, мяч продолжает падать вниз
+            if (ball->pos.x < paddleCenter) {
+                ball->pos.x = paddle->pos.x - ball->radius - 0.5f;
+                ball->vel.x = -fabsf(ball->vel.x);
+            } else {
+                ball->pos.x = paddle->pos.x + paddle->width + ball->radius + 0.5f;
+                ball->vel.x = fabsf(ball->vel.x);
+            }
+        }
     }
 
     if (ball->pos.y - ball->radius > SCREEN_HEIGHT) {
